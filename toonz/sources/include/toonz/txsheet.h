@@ -284,7 +284,11 @@ public:
   void updateNonZeroDrawingNumberCellsAfterMoving(int col, int frameAfter,
                                                   int dt);
 
-  void updateNonZeroDrawingNumberCellsBox(int r0, int c0, int r1, int c1);
+  bool updateNonZeroDrawingNumberCellsBox(
+      int r0, int c0, int r1, int c1,
+      std::vector<std::pair<TRect, TXshCell>> &m_undoCells);
+  void updateNonZeroDrawingNumberCellsBox(
+      int r0, int c0, int r1, int c1);
 
   void updateNonZeroDrawingNumberCells(int col, int frame = 0,
                                        int frameEnd = INT_MAX, int keyframeStart = -1, int keyFrameEnd = -1);

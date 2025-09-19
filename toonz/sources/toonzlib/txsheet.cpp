@@ -620,6 +620,13 @@ void TXsheet::updateNonZeroDrawingNumberCellsBox(int r0, int c0, int r1, int c1)
   }
   
 }
+bool TXsheet::updateNonZeroDrawingNumberCellsBox(int r0, int c0, int r1, int c1,
+    std::vector<std::pair<TRect, TXshCell>> &undoCells) {
+  for (int c = c0; c <= c1; c++) {
+    updateNonZeroDrawingNumberCells(c, r0, r1);
+  }
+  return true; 
+}
 
 
 void TXsheet::updateNonZeroDrawingNumberCells(int col, int frame,
@@ -687,30 +694,30 @@ void TXsheet::updateNonZeroDrawingNumberCells(int col, int frame,
     setCell(r, col, cell);
   }
   // trigger implicit holds
-  
-  TXshCell behindcell         = zeroCell;
-  behindCellDrawingNumber          = updateRange.first >= 1
-      ? pegbar->getDrawingNumber(updateRange.first-1) : -1; 
+  if (Preferences::instance()->isImplicitHoldEnabled()) {
+    TXshCell behindcell = zeroCell;
+    behindCellDrawingNumber =
+        updateRange.first >= 1 ? pegbar->getDrawingNumber(updateRange.first - 1)
+                               : -1;
 
-  for (int r = updateRange.first; r <= updateRange.second; r++) {
-    qDebug() << r << "lol";
-    if (r < firstkeyframeindex || r > lastkeyframeindex) {
-      if (overrideOutside) setCell(r, col, zeroCell);
-      continue;
+    for (int r = updateRange.first; r <= updateRange.second; r++) {
+      qDebug() << r << "lol";
+      if (r < firstkeyframeindex || r > lastkeyframeindex) {
+        if (overrideOutside) setCell(r, col, zeroCell);
+        continue;
+      }
+      double drawingNumberDouble = pegbar->getDrawingNumber(r);
+
+      cell              = getCell(r, col);
+      int drawingNumber = cell.getFrameId().getNumber();
+      if (!behindcell.isEmpty() && behindCellDrawingNumber == drawingNumber) {
+        setCell(r, col, zeroCell);
+      } else {
+        behindcell              = getCell(r, col);
+        behindCellDrawingNumber = drawingNumber;
+      }
     }
-   double drawingNumberDouble = pegbar->getDrawingNumber(r);
-   
-   cell = getCell(r, col);
-   int drawingNumber = cell.getFrameId().getNumber();
-   if (!behindcell.isEmpty() && behindCellDrawingNumber == drawingNumber) {
-     setCell(r, col, zeroCell);
-   } else {
-     behindcell = getCell(r, col);
-     behindCellDrawingNumber = drawingNumber; 
-   }
-    
   }
-  
 }
 
 //-----------------------------------------------------------------------------
